@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>منظومة مطالبات نكست كير - مركز هليوبوليس للأسنان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+<style>
+  :root {
+    --primary: #1a4789;
+    --primary-dark: #102e5c;
+    --gold: #b88b2e;
+    --net-bg: #fff5cc;
+    --net-bg-strong: #ffe999;
+    --border-dark: #111827;
+    --bg-app: #eef2f7;
+    --card-bg: #ffffff;
+    --danger: #dc2626;
+    --success: #15803d;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-app);
+    color: #111827;
+    padding-bottom: 40px;
+  }
+
+  .topbar {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-title h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .topbar-title span {
+    font-size: 12px;
+    opacity: 0.88;
+    display: block;
+  }
+
+  .topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-gold { background: #d97706; color: #fff; }
+  .btn-share { background: #0d9488; color: #fff; }
+  .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  .btn-danger-outline { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+
+  .workspace {
+    max-width: 1440px;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 1024px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .dropzone {
+    border: 2px dashed #3b82f6;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+  }
+
+  .dropzone-icon {
+    width: 42px;
+    height: 42px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .dropzone p {
+    margin: 4px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .dropzone small {
+    color: #64748b;
+    font-size: 12px;
+    display: block;
+  }
+
+  .dropzone-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .pill {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .progress-box {
+    margin-top: 12px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: none;
+    border: 1px solid #cbd5e1;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: #cbd5e1;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #0d9488);
+    transition: width 0.25s ease;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .stat-card.net {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .stat-card.patient {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  .stat-card.net .stat-val { color: #b45309; }
+  .stat-card.patient .stat-val { color: #b91c1c; }
+
+  .summary-footer-controls {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .save-indicator {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--success);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .storage-location-note {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 11px;
+    line-height: 1.5;
+  }
+
+  .sheet-wrapper {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .report-sheet {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid #cbd5e1;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .clinic-top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .clinic-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .clinic-logo {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2.5px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    flex-shrink: 0;
+  }
+
+  .clinic-names h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+
+  .clinic-names .dr-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--gold);
+    margin: 2px 0;
+  }
+
+  .clinic-names .dr-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+  }
+
+  .header-lines {
+    flex: 1;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .line-blue {
+    height: 4px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .line-gold {
+    height: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+
+  .claim-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 14px 0;
+    flex-wrap: wrap;
+  }
+
+  .meta-side {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+
+  .claim-center-box {
+    background: #f4f7fb;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 26px;
+    text-align: center;
+    min-width: 320px;
+    position: relative;
+    z-index: 25;
+  }
+
+  .claim-center-box .main-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 0;
+  }
+
+  .claim-month-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .month-picker-inline {
+    border: 1.5px solid #1a4789;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 13.5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 30;
+  }
+
+  .month-print-text {
+    display: none;
+  }
+
+  .columns-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .columns-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .col-toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0 auto;
+  }
+
+  table.claims-table {
+    width: 100%;
+    margin: 0 auto;
+    border-collapse: collapse;
+    border: 2px solid var(--border-dark);
+    font-size: 12.5px;
+    table-layout: fixed;
+  }
+
+  table.claims-table th {
+    background: #e8eef5;
+    color: #0f172a;
+    font-weight: 900;
+    padding: 8px 5px;
+    border: 1.5px solid #111827;
+    border-bottom: 2.5px solid #111827;
+    text-align: center;
+    white-space: nowrap;
+    position: relative;
+    user-select: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .col-resizer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 100%;
+    cursor: col-resize;
+    background: rgba(37, 99, 235, 0.14);
+    z-index: 6;
+  }
+
+  .col-resizer:hover, .col-resizer.resizing {
+    background: #2563eb;
+  }
+
+  table.claims-table td {
+    border: 1.5px solid var(--border-dark);
+    padding: 6px 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 700;
+    color: #111827;
+    word-break: break-word;
+  }
+
+  tbody.patient-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tbody.patient-block tr:last-child td {
+    border-bottom: 2.5px solid var(--border-dark);
+  }
+
+  td.col-doctor, td.col-branch {
+    padding: 4px 5px;
+    white-space: nowrap;
+  }
+
+  .inline-table-select, .inline-table-input {
+    width: 100%;
+    padding: 4px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f8fafc;
+    color: #0f172a;
+    text-align: center;
+  }
+
+  .inline-table-select:focus, .inline-table-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+  }
+
+  td.col-idx {
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  td.col-patient {
+    direction: ltr;
+    white-space: nowrap;
+  }
+
+  .patient-name-en {
+    font-weight: 800;
+    font-size: 12px;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .patient-card-no {
+    font-weight: 700;
+    font-size: 11px;
+    color: #334155;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .cap-badge {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    direction: rtl;
+  }
+
+  td.col-approval {
+    white-space: nowrap;
+    direction: ltr;
+    font-weight: 800;
+  }
+
+  td.col-date {
+    white-space: nowrap;
+    direction: ltr;
+  }
+
+  td.col-proc {
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  td.col-tooth {
+    white-space: nowrap;
+    direction: ltr;
+  }
+
+  td.col-qty {
+    white-space: nowrap;
+  }
+
+  td.col-price, td.col-total, td.col-patient-share {
+    white-space: nowrap;
+  }
+
+  td.col-net {
+    background: var(--net-bg);
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  tr.patient-summary-row td {
+    background: #f1f5f9;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--border-dark);
+  }
+
+  tr.patient-summary-row td.col-net {
+    background: var(--net-bg-strong);
+  }
+
+  .row-actions-cell {
+    white-space: nowrap;
+  }
+
+  .view-app-btn {
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+
+  .view-app-btn:hover {
+    background: #dbeafe;
+  }
+
+  .icon-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 3px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .icon-btn:hover { background: #e2e8f0; }
+
+  .grand-total-bar {
+    margin-top: 14px;
+    border: 2px solid var(--border-dark);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .grand-total-words {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .grand-total-num {
+    font-size: 16.5px;
+    font-weight: 900;
+    color: #0f172a;
+    background: var(--net-bg-strong);
+    border: 1.5px solid #b45309;
+    padding: 5px 16px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 960px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .approval-preview-img {
+    width: 100%;
+    height: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    display: block;
+    background: #f8fafc;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .proc-editor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+  }
+
+  .proc-editor-table th {
+    background: #f1f5f9;
+    padding: 7px;
+    font-size: 12px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .proc-editor-table td {
+    padding: 5px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .proc-editor-table input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: #1e293b;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    max-width: 420px;
+    border-right: 4px solid #38bdf8;
+  }
+
+  .toast.error { background: #991b1b; border-right-color: #fca5a5; }
+  .toast.success { background: #14532d; border-right-color: #86efac; }
+
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 7mm;
+    }
+
+    html, body {
+      width: 100% !important;
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+
+    .topbar,
+    .workspace,
+    .columns-toolbar,
+    .no-print,
+    .toast-container,
+    .modal-backdrop,
+    .col-resizer,
+    col.col-actions-col,
+    col.col-screen-only,
+    th.col-screen-only,
+    td.col-screen-only,
+    th.no-print,
+    td.no-print {
+      display: none !important;
+      width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+    }
+
+    .sheet-wrapper {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+
+    .table-scroll {
+      overflow: visible !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+    }
+
+    .report-sheet {
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+    }
+
+    .clinic-top-header {
+      margin-bottom: 6px !important;
+    }
+
+    .clinic-logo {
+      width: 54px !important;
+      height: 54px !important;
+    }
+
+    .clinic-names h2 {
+      font-size: 20px !important;
+    }
+
+    .clinic-names .dr-name {
+      font-size: 14px !important;
+    }
+
+    .clinic-names .dr-title {
+      font-size: 11px !important;
+    }
+
+    .claim-meta-bar {
+      margin: 6px 0 8px 0 !important;
+    }
+
+    .meta-side {
+      font-size: 10.5px !important;
+    }
+
+    .claim-center-box {
+      padding: 5px 18px !important;
+      min-width: 250px !important;
+    }
+
+    .claim-center-box .main-title {
+      font-size: 15.5px !important;
+    }
+
+    .claim-month-row {
+      font-size: 12px !important;
+      margin-top: 2px !important;
+    }
+
+    .month-picker-inline {
+      display: none !important;
+    }
+
+    .month-print-text {
+      display: inline !important;
+    }
+
+    table.claims-table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: auto !important;
+      border-collapse: collapse !important;
+      margin: 0 auto !important;
+      font-size: 10.5px !important;
+      border: 2px solid #111827 !important;
+    }
+
+    table.claims-table th {
+      padding: 5px 6px !important;
+      border: 1.5px solid #111827 !important;
+      border-bottom: 2.5px solid #111827 !important;
+      white-space: nowrap !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    table.claims-table th,
+    table.claims-table td,
+    tr.patient-summary-row td {
+      padding: 4px 6px !important;
+      border: 1.5px solid #111827 !important;
+      white-space: nowrap !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    table.claims-table thead tr th {
+      border-top: 2px solid #111827 !important;
+      border-bottom: 2.5px solid #111827 !important;
+      border-left: 1.5px solid #111827 !important;
+      border-right: 1.5px solid #111827 !important;
+    }
+
+    td.col-patient {
+      white-space: normal !important;
+      min-width: 150px !important;
+    }
+
+    .patient-name-en,
+    .patient-card-no {
+      white-space: nowrap !important;
+      font-size: 10px !important;
+    }
+
+    tbody.patient-block {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    tbody.patient-block tr:last-child td {
+      border-bottom: 2.5px solid #111827 !important;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    .grand-total-bar {
+      margin-top: 8px !important;
+      padding: 8px 14px !important;
+      border: 2px solid #111827 !important;
+    }
+
+    .grand-total-words {
+      font-size: 12.5px !important;
+    }
+
+    .grand-total-num {
+      font-size: 13.5px !important;
+      padding: 4px 12px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar no-print">
+    <div class="topbar-title">
+      <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;font-size:20px;">🦷</div>
+      <div>
+        <h1>منظومة مطالبات نكست كير (Nextcare)</h1>
+        <span>مركز هليوبوليس للأسنان • استخراج ذكي من الموافقات وإدارة المطالبات</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-light" onclick="openPricesModal()">🏷️ لائحة الأسعار (<span id="pricesCountBadge">69</span>)</button>
+      <button type="button" class="btn btn-success" onclick="openPatientModal()">➕ إدراج مريض يدوياً</button>
+      <button type="button" class="btn btn-share" onclick="copyShareableLink()">🔗 مشاركة رابط التعديلات</button>
+      <button type="button" class="btn btn-primary" onclick="exportToExcel()">📊 تصدير Excel</button>
+      <button type="button" class="btn btn-gold" onclick="prepareAndPrint()">🖨️ طباعة / حفظ PDF</button>
+    </div>
+  </header>
+
+  <section class="workspace no-print">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>✨ الاستخراج التلقائي الذكي من موافقات نكست كير</h2>
+        <span class="badge">PDF متعدد / فردي + صور متعددة</span>
+      </div>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" multiple accept=".pdf,image/*" style="display:none" onchange="handleFilesSelected(this.files)" />
+        <div class="dropzone-icon">☁️</div>
+        <p>اسحب وأفلت ملفات الموافقات هنا أو اضغط للاختيار</p>
+        <small>يدعم: ملف PDF مجمع لعدة مرضى • ملف PDF لموافقة واحدة • صور موافقات (JPG, PNG, WEBP) دفعة واحدة</small>
+        <div class="dropzone-pills">
+          <span class="pill">✔ استخراج إسم المؤمن ورقم البطاقة</span>
+          <span class="pill">✔ استخراج ذكي بالـ AI</span>
+          <span class="pill">✔ حفظ صورة الموافقة للرجوع إليها</span>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;padding:8px 12px;border-radius:10px;">
+        <label style="font-size:12px;font-weight:800;color:#1e293b;">🔑 مفتاح AI (Gemini API Key):</label>
+        <input type="password" id="aiApiKeyInput" placeholder="ألصق مفتاح Gemini API هنا ليُحفظ تلقائياً..." oninput="saveAiApiKey()" style="flex:1;min-width:200px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;" />
+        <span id="aiKeyStatus" style="font-size:11px;font-weight:700;color:#15803d;"></span>
+      </div>
+
+      <div class="progress-box" id="progressBox">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#1e293b;">
+          <span id="progressLabel">جاري تحليل الملفات...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📊 ملخص المطالبة الحالية</h2>
+        <span class="badge" id="activeMonthBadge">نوفمبر 2026</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">عدد الموافقات / المرضى</div>
+          <div class="stat-val" id="statPatients">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">إجمالي التكلفة</div>
+          <div class="stat-val" id="statGross">0 <small style="font-size:12px">ج.م</small></div>
+        </div>
+        <div class="stat-card patient">
+          <div class="stat-label">إجمالي حصة المريض</div>
+          <div class="stat-val" id="statPatientShare">0 <small style="font-size:12px">ج.م</small></div>
+        </div>
+        <div class="stat-card net">
+          <div class="stat-label">صافي المطالبة (حصة التأمين)</div>
+          <div class="stat-val" id="statNet">0 <small style="font-size:12px">ج.م</small></div>
+        </div>
+      </div>
+
+      <div class="storage-location-note">
+        <strong>مكان الحفظ التلقائي:</strong> تُحفظ بيانات الكشف وعرض الأعمدة تلقائياً في <strong>LocalStorage</strong> داخل المتصفح نفسه، وتُحفظ صور الموافقات في <strong>IndexedDB</strong> داخل المتصفح للرجوع إليها عبر زر <strong>«👁️ عرض الموافقة»</strong>.
+      </div>
+
+      <div class="summary-footer-controls">
+        <span class="save-indicator" id="saveStatusText">✔ محفوظ تلقائياً في المتصفح</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger-outline" style="padding:6px 10px;font-size:12px;" onclick="clearAllClaims()">🗑️ مسح الكشف</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="sheet-wrapper">
+    <div class="report-sheet" id="reportSheet">
+      <div class="clinic-top-header">
+        <div class="clinic-brand">
+          <div class="clinic-logo">
+            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 12C14.5 12 11 17.5 11 24C11 31.5 15.5 36.5 17.5 45.5C18.5 50 20 53 22.5 53C25 53 26.5 48 28.5 41.5C29.5 38.5 34.5 38.5 35.5 41.5C37.5 48 39 53 41.5 53C44 53 45.5 50 46.5 45.5C48.5 36.5 53 31.5 53 24C53 17.5 49.5 12 43 12C38.5 12 35.5 14.5 32 14.5C28.5 14.5 25.5 12 21 12Z" stroke="#1a4789" stroke-width="3.5" fill="#ffffff"/>
+              <path d="M26 24H38M27 30H37M28 36H36" stroke="#b88b2e" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="clinic-names">
+            <h2>مركز هليوبوليس للأسنان</h2>
+            <div class="dr-name">د. محمد عبد الله كمال</div>
+            <div class="dr-title">استشاري طب وجراحة الفم والأسنان</div>
+          </div>
+        </div>
+
+        <div class="header-lines">
+          <div class="line-blue"></div>
+          <div class="line-gold"></div>
+        </div>
+      </div>
+
+      <div class="claim-meta-bar">
+        <div class="meta-side">للتواصل والمتابعة : أسامة نصر (مدير التعاقدات) 01012289183</div>
+
+        <div class="claim-center-box">
+          <div class="main-title">كشف مطالبات نكست كير</div>
+          <div class="claim-month-row">
+            <span>عن خدمات شهر</span>
+            <select id="claimMonthSelect" class="month-picker-inline no-print" onchange="onClaimPeriodChange()"></select>
+            <select id="claimYearSelect" class="month-picker-inline no-print" onchange="onClaimPeriodChange()"></select>
+            <span id="claimPeriodPrintLabel" class="month-print-text">نوفمبر 2026</span>
+          </div>
+        </div>
+
+        <div class="meta-side">رقم التسجيل الضريبي : 979 - 745 - 340</div>
+      </div>
+
+      <div class="columns-toolbar no-print">
+        <div style="font-weight:800;color:#1e293b;">
+          ↔️ اسحب حدود الأعمدة بالماوس لضبط العرض، أو تحكم في إظهار/إخفاء الأعمدة:
+        </div>
+        <div class="columns-toggles" id="columnsToggleBar"></div>
+        <button type="button" class="btn btn-light" style="padding:4px 10px;font-size:11.5px;" onclick="resetColumnWidths()">↺ استعادة عرض الأعمدة</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="claims-table" id="claimsTable">
+          <thead></thead>
+          <tbody id="emptyTablePlaceholder">
+            <tr>
+              <td colspan="14" style="padding:28px;color:#64748b;font-size:14px;">
+                لا توجد موافقات مدرجة حالياً. ارفع صور أو ملفات PDF للموافقات بالأعلى، أو اضغط على <strong>"إدراج مريض يدوياً"</strong>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grand-total-bar">
+        <div class="grand-total-words" id="grandTotalWords">
+          الإجمالي بالحروف فقط مبلغ صفر جنيهاً مصرياً لا غير
+        </div>
+        <div class="grand-total-num" id="grandTotalNum">
+          الإجمالي بالأرقام : 0 ج.م
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Patient Modal -->
+  <div class="modal-backdrop" id="patientModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="patientModalTitle">➕ إدراج / تعديل موافقة مريض</h3>
+        <button type="button" class="btn btn-light" onclick="closePatientModal()">✖ إغلاق</button>
+      </div>
+
+      <input type="hidden" id="editPatientIndex" value="-1" />
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المريض (إسم المؤمن كما في الموافقة)</label>
+          <input type="text" id="inpPatientName" dir="ltr" placeholder="e.g. Abdalla Ibrahim Abdalla" />
+        </div>
+        <div class="form-group">
+          <label>رقم البطاقة</label>
+          <input type="text" id="inpCardNumber" dir="ltr" placeholder="e.g. 79C1-F1ED-400B-953E" />
+        </div>
+        <div class="form-group">
+          <label>رقم الموافقة</label>
+          <input type="text" id="inpApprovalNo" dir="ltr" placeholder="e.g. C0013383266/1" />
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="inpDate" dir="ltr" />
+        </div>
+        <div class="form-group">
+          <label>اسم الطبيب (اختر أو اكتب اسماً جديداً ليُحفظ تلقائياً)</label>
+          <input type="text" id="inpDoctorName" list="doctorsDatalist" placeholder="اختر أو اكتب اسم الطبيب..." />
+          <datalist id="doctorsDatalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label>الفرع</label>
+          <select id="inpBranchName">
+            <option value="">-- اختر الفرع --</option>
+            <option value="شبرا">شبرا</option>
+            <option value="القبة">القبة</option>
+            <option value="مدينة نصر">مدينة نصر</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الحد الأقصى للموافقة (اختياري - ج.م)</label>
+          <input type="number" id="inpMaxLimit" min="0" step="0.01" placeholder="بدون حد أقصى" oninput="recalcModalTotals()" />
+        </div>
+        <div class="form-group">
+          <label>نسبة تحمل المريض % (اختياري)</label>
+          <input type="number" id="inpCopayPct" min="0" max="100" step="1" placeholder="0" oninput="applyCopayPercentage()" />
+        </div>
+        <div class="form-group">
+          <label>حصة المريض (ج.م)</label>
+          <input type="number" id="inpPatientShare" min="0" step="0.01" value="0" oninput="recalcModalTotals()" />
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:14px;color:var(--primary-dark);">الإجراءات الطبية المعتمدة (يمكن إضافة/تعديل/حذف أي صف إجراء)</strong>
+        <button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="addModalProcRow()">+ إضافة إجراء</button>
+      </div>
+
+      <datalist id="nextcareServicesList"></datalist>
+
+      <table class="proc-editor-table">
+        <thead>
+          <tr>
+            <th style="width:42%;">الإجراء (اختر من القائمة أو اكتب حرفياً)</th>
+            <th style="width:14%;">السن / الضرس</th>
+            <th style="width:12%;">العدد</th>
+            <th style="width:14%;">السعر</th>
+            <th style="width:12%;">الإجمالي</th>
+            <th style="width:6%;">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="modalProcsBody"></tbody>
+      </table>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:14px;">
+        <div>الإجمالي الكلي: <strong id="modalGrossDisplay">0</strong> ج.م</div>
+        <div id="modalCapInfo" style="color:#92400e;font-weight:700;display:none;">الحد الأقصى: <strong id="modalCapDisplay">0</strong> ج.م</div>
+        <div>حصة المريض: <strong id="modalShareDisplay" style="color:#b91c1c;">0</strong> ج.م</div>
+        <div>الصافي (حصة التأمين): <strong id="modalNetDisplay" style="color:#15803d;">0</strong> ج.م</div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-light" onclick="closePatientModal()">إلغاء</button>
+        <button type="button" class="btn btn-success" onclick="savePatientFromModal()">💾 حفظ في الكشف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prices Modal -->
+  <div class="modal-backdrop" id="pricesModal">
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header">
+        <h3>🏷️ لائحة أسعار نكست كير المعتمدة (ابتداءً من 15/2/2026)</h3>
+        <button type="button" class="btn btn-light" onclick="closePricesModal()">✖ إغلاق</button>
+      </div>
+      <input type="text" id="priceSearchInput" placeholder="ابحث عن إجراء في لائحة الأسعار..." oninput="renderPricesTable()" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;" />
+      <div style="max-height:55vh;overflow-y:auto;">
+        <table class="proc-editor-table">
+          <thead>
+            <tr>
+              <th>م</th>
+              <th>نوع الخدمة المؤداة</th>
+              <th>إجمالي التكلفة (ج.م)</th>
+            </tr>
+          </thead>
+          <tbody id="pricesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval Image Preview Modal -->
+  <div class="modal-backdrop" id="approvalPreviewModal">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="modal-header">
+        <h3 id="approvalPreviewTitle">📄 معاينة صورة الموافقة المرفوعة</h3>
+        <button type="button" class="btn btn-light" onclick="closeApprovalPreviewModal()">✖ إغلاق</button>
+      </div>
+      <div id="approvalPreviewBody" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+const NEXTCARE_PRICES = [
+  { name: "الكشف", price: 70 },
+  { name: "كشف اسنان", price: 100 },
+  { name: "أشعة أسنان", price: 50 },
+  { name: "خلع ضرس أو جذر عادي", price: 300 },
+  { name: "خلع ضرس العقل العادي", price: 400 },
+  { name: "خلع ضرس جراحي", price: 500 },
+  { name: "خلع جراحي لضرس عقل مدفون في اللثة فقط", price: 500 },
+  { name: "خلع جراحي لضرس عقل مدفون جزئيًا في العظام", price: 700 },
+  { name: "خلع جراحي لضرس عقل مدفون كليًا في العظام", price: 1500 },
+  { name: "استئصال كيس صغير بالفك بدون خلع", price: 800 },
+  { name: "استئصال كيس كبير بالفك بدون خلع", price: 1200 },
+  { name: "إزالة الرواسب الجيرية بالفكين (كافيترون)", price: 400 },
+  { name: "جراحة اللثة الصديدية لكل جزء من ستة أجزاء بالفك", price: 300 },
+  { name: "علاج لثة", price: 300 },
+  { name: "تلميع الأسنان", price: 300 },
+  { name: "حشو ضرس مملغم", price: 500 },
+  { name: "حشو كومبوزيت", price: 800 },
+  { name: "حشو جلاس أيونيمر", price: 800 },
+  { name: "علاج جذور الأسنان الأمامية بدون حشو (عادي)", price: 800 },
+  { name: "إعادة علاج جذور الأسنان الأمامية بدون حشو (عادي)", price: 1000 },
+  { name: "علاج جذور الأسنان الأمامية بدون حشو (روتاري)", price: 1000 },
+  { name: "علاج جذور الضروس الأمامية والخلفية بدون حشو (عادي)", price: 1000 },
+  { name: "علاج جذور للضروس الأمامية والخلفية روتاري", price: 1300 },
+  { name: "إعادة علاج جذور الضروس الخلفية بدون حشو (عادي)", price: 1400 },
+  { name: "إزالة عصب السنة اللبنية", price: 400 },
+  { name: "تغطية العصب بكالسيوم هيدروكسيد", price: 400 },
+  { name: "طقم أسنان كامل أكريل بالمعمل", price: 5000 },
+  { name: "نصف طقم أسنان أكريل بالمعمل", price: 2800 },
+  { name: "تركيب سن أو ضرس أكريل (الأول)", price: 500 },
+  { name: "تركيب سن أو ضرس (التالي) بحد أقصى نصف طقم علوي أو سفلي", price: 300 },
+  { name: "تركيب طربوش أكريل للوحدة", price: 350 },
+  { name: "تركيب طربوش معدن صب غير نفيس بدون وجه", price: 800 },
+  { name: "تبطين طقم علوي أو سفلي", price: 500 },
+  { name: "تصليح طقم أكثر من ستة أسنان", price: 500 },
+  { name: "هيكل ضرس فيتاليوم بدون أسنان", price: 1300 },
+  { name: "هيكل فيتاليوم كامل للفك الواحد بدون أسنان", price: 3000 },
+  { name: "طربوش بورسلين سيراميك للوحدة", price: 1500 },
+  { name: "طربوش كامل بورسلين بدون معدن (يدوي الصنع)", price: 3000 },
+  { name: "طربوش كامل بورسلين بدون معدن (مصنع بالكمبيوتر)", price: 3500 },
+  { name: "طربوش زيركونيوم (يدوي الصنع)", price: 3000 },
+  { name: "طربوش زيركونيوم (مصنع بالكمبيوتر)", price: 3500 },
+  { name: "دعامة فايبر جلاس", price: 850 },
+  { name: "دعامة مصنعة بالمعمل", price: 1000 },
+  { name: "طقم كامل مرن", price: 8000 },
+  { name: "طقم جزئي مرن للفك الواحد بدون أسنان", price: 3000 },
+  { name: "وصلة محكمة مصنعة مصبوبة بمعدن غير نفيس (للوصلة الواحدة)", price: 2500 },
+  { name: "وصلة محكمة جاهزة (للوصلة الواحدة)", price: 3000 },
+  { name: "طقم تلسكوبي بدون الطرابيش", price: 7500 },
+  { name: "استخدام بار مصنع بدون الوصلات", price: 3000 },
+  { name: "طقم جراحي للفك الواحد", price: 8000 },
+  { name: "عضة ليلية", price: 1000 },
+  { name: "جهاز لعلاج مفصل الفك", price: 1200 },
+  { name: "طربوش مؤقت مصنع بالعيادة", price: 350 },
+  { name: "طربوش مؤقت مصنع بالمعمل", price: 450 },
+  { name: "طربوش مؤقت مصنع بالكمبيوتر", price: 500 },
+  { name: "قشرة أسنان بورسلين للسنة الواحدة (يدوي)", price: 3000 },
+  { name: "قشرة أسنان بورسلين للسنة الواحدة (كمبيوتر)", price: 3500 },
+  { name: "هوليود سمايل متحركة للفك الواحد", price: 3500 },
+  { name: "دعامة جاهزة معدنية", price: 450 },
+  { name: "تبييض أسنان", price: 5000 },
+  { name: "عملية إطالة اللثة للفك الواحد", price: 2500 },
+  { name: "عملية إطالة الأسنان بإزالة جزء من اللثة جراحيًا", price: 3000 },
+  { name: "عملية إطالة الأسنان بإزالة جزء من اللثة والعظم جراحيًا", price: 5000 },
+  { name: "تقويم أسنان", price: 12000 },
+  { name: "زراعة أسنان للزرعة الواحدة", price: 8000 },
+  { name: "زراعة عظم صناعي بودرة (نصف جرام)", price: 4000 },
+  { name: "زراعة عظم صناعي بلوك (نصف جرام)", price: 5000 },
+  { name: "زراعة عظم طبيعي من الفك", price: 4000 },
+  { name: "استخدام غشاء صناعي", price: 4000 }
+];
+
+const DEFAULT_DOCTORS = [
+  "محمد عبد الله",
+  "عبد الحميد",
+  "فيصل",
+  "محمد اسامة",
+  "سارة",
+  "وسام",
+  "ماري",
+  "شريف",
+  "روبير",
+  "عبد الله مختار",
+  "زكريا",
+  "ياسر"
+];
+
+const BRANCH_OPTIONS = [
+  "شبرا",
+  "القبة",
+  "مدينة نصر"
+];
+
+const DOCTORS_STORAGE_KEY = 'nextcare_heliopolis_doctors_v1';
+const STORAGE_KEY = 'nextcare_heliopolis_claims_v18';
+const IDB_NAME = 'NextcareHeliopolisDB_v2';
+const IDB_STORE = 'approval_images';
+
+const ARABIC_MONTHS = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+];
+
+const DEFAULT_COL_WIDTHS = {
+  idx: 38,
+  patient: 175,
+  approval: 112,
+  date: 88,
+  doctor: 125,
+  branch: 95,
+  proc: 215,
+  tooth: 56,
+  qty: 46,
+  price: 64,
+  total: 70,
+  patientShare: 78,
+  net: 74,
+  actions: 102
+};
+
+const ALL_COLUMN_META = [
+  { key: 'idx', label: 'م', hideable: false },
+  { key: 'patient', label: 'اسم المريض', hideable: false },
+  { key: 'approval', label: 'رقم الموافقة', hideable: true },
+  { key: 'date', label: 'التاريخ', hideable: true },
+  { key: 'doctor', label: 'اسم الطبيب', hideable: true, screenOnly: true, cls: 'col-screen-only no-print' },
+  { key: 'branch', label: 'الفرع', hideable: true, screenOnly: true, cls: 'col-screen-only no-print' },
+  { key: 'proc', label: 'الإجراء', hideable: false },
+  { key: 'tooth', label: 'السن', hideable: true },
+  { key: 'qty', label: 'العدد', hideable: true },
+  { key: 'price', label: 'السعر', hideable: true },
+  { key: 'total', label: 'الإجمالي', hideable: true },
+  { key: 'patientShare', label: 'حصة المريض', hideable: true },
+  { key: 'net', label: 'الصافي', hideable: false, bg: 'background:#fff5cc;' },
+  { key: 'actions', label: 'إجراءات', hideable: false, cls: 'no-print' }
+];
+
+let appState = {
+  monthIndex: 10,
+  year: 2026,
+  claimsByPeriod: {},
+  claims: [],
+  colWidths: { ...DEFAULT_COL_WIDTHS },
+  hiddenCols: []
+};
+
+function getPeriodKey(monthIndex = appState.monthIndex, year = appState.year) {
+  return `${Number(year)}-${Number(monthIndex)}`;
+}
+
+function ensurePeriodBucket(periodKey = getPeriodKey()) {
+  if (!appState.claimsByPeriod || typeof appState.claimsByPeriod !== 'object') {
+    appState.claimsByPeriod = {};
+  }
+  if (!Array.isArray(appState.claimsByPeriod[periodKey])) {
+    appState.claimsByPeriod[periodKey] = [];
+  }
+  appState.claims = appState.claimsByPeriod[periodKey];
+  return appState.claims;
+}
+
+function normalizeApprovalKey(appNo) {
+  return String(appNo || '').replace(/\s+/g, '').trim().toUpperCase();
+}
+
+function findDuplicateApprovalAcrossAllMonths(approvalNo, excludePeriodKey = null, excludeIdx = -1) {
+  const targetKey = normalizeApprovalKey(approvalNo);
+  if (!targetKey) return null;
+
+  const periods = appState.claimsByPeriod && typeof appState.claimsByPeriod === 'object'
+    ? Object.keys(appState.claimsByPeriod)
+    : [];
+
+  for (const pKey of periods) {
+    const list = appState.claimsByPeriod[pKey] || [];
+    for (let i = 0; i < list.length; i++) {
+      if (excludePeriodKey && pKey === excludePeriodKey && i === excludeIdx) continue;
+      const item = list[i];
+      if (normalizeApprovalKey(item.approvalNo) === targetKey) {
+        const parts = pKey.split('-');
+        const yr = parts[0] || '';
+        const mIdx = parseInt(parts[1], 10);
+        const monthName = !isNaN(mIdx) && ARABIC_MONTHS[mIdx] ? `${ARABIC_MONTHS[mIdx]} ${yr}` : pKey;
+        return {
+          claim: item,
+          periodKey: pKey,
+          monthLabel: monthName
+        };
+      }
+    }
+  }
+  return null;
+}
+
+const approvalImageCache = {};
+
+function openApprovalDB() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function saveApprovalPreviewImage(key, dataUrl) {
+  if (!key || !dataUrl) return;
+  approvalImageCache[key] = dataUrl;
+  try {
+    const db = await openApprovalDB();
+    if (!db) return;
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put({ key, dataUrl });
+  } catch (e) {}
+}
+
+async function getApprovalPreviewImage(key) {
+  if (!key) return null;
+  if (approvalImageCache[key]) return approvalImageCache[key];
+  try {
+    const db = await openApprovalDB();
+    if (!db) return null;
+    return await new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => {
+        if (req.result && req.result.dataUrl) {
+          approvalImageCache[key] = req.result.dataUrl;
+          resolve(req.result.dataUrl);
+        } else {
+          resolve(null);
+        }
+      };
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+function initDefaultPeriod() {
+  const now = new Date();
+  let prevMonth = now.getMonth() - 1;
+  let yr = now.getFullYear();
+  if (prevMonth < 0) {
+    prevMonth = 11;
+    yr -= 1;
+  }
+  appState.monthIndex = prevMonth;
+  appState.year = yr;
+}
+
+function populatePeriodSelectors() {
+  const mSel = document.getElementById('claimMonthSelect');
+  const ySel = document.getElementById('claimYearSelect');
+  if (!mSel || !ySel) return;
+
+  mSel.innerHTML = ARABIC_MONTHS.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+
+  const currentYear = new Date().getFullYear();
+  const years = [];
+  for (let y = Math.min(2024, currentYear - 2); y <= Math.max(2028, currentYear + 2); y++) {
+    years.push(y);
+  }
+  ySel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+  syncPeriodUI();
+}
+
+function syncPeriodUI() {
+  const mSel = document.getElementById('claimMonthSelect');
+  const ySel = document.getElementById('claimYearSelect');
+  if (mSel) mSel.value = String(appState.monthIndex);
+  if (ySel) ySel.value = String(appState.year);
+  const label = `${ARABIC_MONTHS[appState.monthIndex] || 'نوفمبر'} ${appState.year || 2026}`;
+  const pLabel = document.getElementById('claimPeriodPrintLabel');
+  const bLabel = document.getElementById('activeMonthBadge');
+  if (pLabel) pLabel.textContent = label;
+  if (bLabel) bLabel.textContent = label;
+}
+
+function onClaimPeriodChange() {
+  const mVal = parseInt(document.getElementById('claimMonthSelect').value, 10);
+  const yVal = parseInt(document.getElementById('claimYearSelect').value, 10);
+  if (!isNaN(mVal)) appState.monthIndex = mVal;
+  if (!isNaN(yVal)) appState.year = yVal;
+  ensurePeriodBucket(getPeriodKey(appState.monthIndex, appState.year));
+  syncPeriodUI();
+  renderClaimsTable();
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    const statusEl = document.getElementById('saveStatusText');
+    if (statusEl) {
+      const t = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = `✔ محفوظ تلقائياً (${t})`;
+    }
+  } catch (e) {}
+}
+
+function loadInitialState() {
+  initDefaultPeriod();
+  if (window.__SHARED_CLAIMS_SNAPSHOT__ && typeof window.__SHARED_CLAIMS_SNAPSHOT__ === 'object') {
+    const snap = window.__SHARED_CLAIMS_SNAPSHOT__;
+    appState = {
+      ...appState,
+      ...snap,
+      colWidths: { ...DEFAULT_COL_WIDTHS, ...(snap.colWidths || {}) },
+      hiddenCols: Array.isArray(snap.hiddenCols) ? snap.hiddenCols : []
+    };
+    const pKey = getPeriodKey(appState.monthIndex, appState.year);
+    if (snap.claimsByPeriod && typeof snap.claimsByPeriod === 'object') {
+      appState.claimsByPeriod = snap.claimsByPeriod;
+    } else if (Array.isArray(snap.claims)) {
+      appState.claimsByPeriod = { [pKey]: snap.claims };
+    }
+    ensurePeriodBucket(pKey);
+    saveState();
+    return;
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed) {
+        appState = {
+          ...appState,
+          ...parsed,
+          colWidths: { ...DEFAULT_COL_WIDTHS, ...(parsed.colWidths || {}) },
+          hiddenCols: Array.isArray(parsed.hiddenCols) ? parsed.hiddenCols : []
+        };
+        if (!appState.claimsByPeriod || typeof appState.claimsByPeriod !== 'object') {
+          appState.claimsByPeriod = {};
+        }
+        const activeKey = getPeriodKey(appState.monthIndex, appState.year);
+        if (Array.isArray(parsed.claims) && parsed.claims.length > 0 && (!Array.isArray(appState.claimsByPeriod[activeKey]) || appState.claimsByPeriod[activeKey].length === 0)) {
+          appState.claimsByPeriod[activeKey] = parsed.claims;
+        }
+      }
+    }
+  } catch (e) {}
+  ensurePeriodBucket(getPeriodKey(appState.monthIndex, appState.year));
+}
+
+function copyShareableLink() {
+  saveState();
+  const payloadObj = {
+    monthIndex: appState.monthIndex,
+    year: appState.year,
+    claimsByPeriod: appState.claimsByPeriod,
+    claims: appState.claims,
+    colWidths: appState.colWidths,
+    hiddenCols: appState.hiddenCols
+  };
+
+  const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const safeJsonForHtml = JSON.stringify(payloadObj).replace(/<\/script>/gi, '<\\/script>');
+  const injectionMarker = "const STORAGE_KEY = 'nextcare_heliopolis_claims_v18';";
+  const embeddedInit = `const STORAGE_KEY = 'nextcare_heliopolis_claims_v18';\nwindow.__SHARED_CLAIMS_SNAPSHOT__ = ${safeJsonForHtml};`;
+
+  const htmlSnapshot = currentHtml.includes(injectionMarker)
+    ? currentHtml.replace(injectionMarker, embeddedInit)
+    : currentHtml.replace('loadInitialState();', `window.__SHARED_CLAIMS_SNAPSHOT__ = ${safeJsonForHtml};\nloadInitialState();`);
+
+  const blob = new Blob([htmlSnapshot], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const monthName = ARABIC_MONTHS[appState.monthIndex] || 'الشهر';
+  a.href = url;
+  a.download = `مطالبة_نكست_كير_${monthName}_${appState.year}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  showToast('تم تنزيل ملف HTML شامل جميع التعديلات ويمكن فتحه مباشرة بأي متصفح!', 'success');
+}
+
+function numberToArabicWords(num) {
+  num = Math.round(Number(num) || 0);
+  if (num === 0) return "الإجمالي بالحروف فقط مبلغ صفر جنيهاً مصرياً لا غير";
+
+  const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+  const tens = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+  const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
+
+  function convertBelow1000(n) {
+    let parts = [];
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    if (h > 0) parts.push(hundreds[h]);
+    if (rem > 0) {
+      if (rem < 20) parts.push(ones[rem]);
+      else {
+        const u = rem % 10;
+        const t = Math.floor(rem / 10);
+        parts.push(u > 0 ? `${ones[u]} و${tens[t]}` : tens[t]);
+      }
+    }
+    return parts.join(" و");
+  }
+
+  let sections = [];
+  const millions = Math.floor(num / 1000000);
+  const thousands = Math.floor((num % 1000000) / 1000);
+  const rest = num % 1000;
+
+  if (millions > 0) {
+    if (millions === 1) sections.push("مليون");
+    else if (millions === 2) sections.push("مليونان");
+    else if (millions >= 3 && millions <= 10) sections.push(`${convertBelow1000(millions)} ملايين`);
+    else sections.push(`${convertBelow1000(millions)} مليوناً`);
+  }
+
+  if (thousands > 0) {
+    if (thousands === 1) sections.push("ألف");
+    else if (thousands === 2) sections.push("ألفان");
+    else if (thousands >= 3 && thousands <= 10) sections.push(`${convertBelow1000(thousands)} آلاف`);
+    else sections.push(`${convertBelow1000(thousands)} ألفاً`);
+  }
+
+  if (rest > 0) sections.push(convertBelow1000(rest));
+
+  return `الإجمالي بالحروف فقط مبلغ ${sections.join(" و")} جنيهاً مصرياً لا غير`;
+}
+
+function normalizeDigitsAndSpaces(str) {
+  if (!str) return '';
+  const arNums = '٠١٢٣٤٥٦٧٨٩';
+  return str
+    .replace(/[٠-٩]/g, d => arNums.indexOf(d))
+    .replace(/[\u200B-\u200F\u202A-\u202E]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseDateToISO(rawDate) {
+  if (!rawDate) return '';
+  const clean = normalizeDigitsAndSpaces(rawDate).replace(/--+/g, '-').trim();
+  const monthsMap = {
+    jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
+    jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12'
+  };
+  const m1 = clean.match(/(\d{1,2})[-\s]?([A-Za-z]{3})[-\s]?(\d{4})/);
+  if (m1) {
+    return `${m1[3]}-${monthsMap[m1[2].toLowerCase()] || '01'}-${m1[1].padStart(2, '0')}`;
+  }
+  const m2 = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m2) {
+    return `${m2[1]}-${m2[2].padStart(2, '0')}-${m2[3].padStart(2, '0')}`;
+  }
+  return clean;
+}
+
+function cleanLiteralServiceNameFromApproval(rawServiceText) {
+  let s = normalizeDigitsAndSpaces(rawServiceText)
+    .replace(/مع\s*ضرورة[\s\S]*$/i, '')
+    .replace(/يرجى\s*ارفاق[\s\S]*$/i, '')
+    .replace(/مع\s*الرجوع[\s\S]*$/i, '')
+    .replace(/periapical\s*(?:x-?\s*ray|ray)?/gi, '')
+    .replace(/^[\|\-\*\s]+|[\|\-\*\s]+$/g, '')
+    .trim();
+
+  return s
+    .replace(/كومبوریت|كومبوريت/g, 'كومبوزيت')
+    .replace(/کشف\s*اسنان/g, 'كشف اسنان')
+    .replace(/زير\s+كونيوم/g, 'زيركونيوم')
+    .replace(/-\s*-/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getAiApiKey() {
+  try {
+    return (localStorage.getItem('nextcare_gemini_api_key') || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+function saveAiApiKey() {
+  const inp = document.getElementById('aiApiKeyInput');
+  const st = document.getElementById('aiKeyStatus');
+  if (!inp) return;
+  const val = inp.value.trim();
+  try {
+    localStorage.setItem('nextcare_gemini_api_key', val);
+  } catch (e) {}
+  if (st) {
+    st.textContent = val ? '✔ محفوظ' : 'أدخل المفتاح للاستخراج بالـ AI';
+    st.style.color = val ? '#15803d' : '#b45309';
+  }
+}
+
+function initAiKeyInput() {
+  const inp = document.getElementById('aiApiKeyInput');
+  if (!inp) return;
+  const saved = getAiApiKey();
+  if (saved) inp.value = saved;
+  saveAiApiKey();
+}
+
+function extractToothCodesFromText(text) {
+  const found = [];
+  if (!text) return found;
+  const norm = normalizeDigitsAndSpaces(String(text));
+
+  // Palmer notation: UR6, UL4, LR5, LL7, etc. (also handles ranges/lists like UR5,6 or LR5-6)
+  const palmerRegex = /\b(UR|UL|LR|LL|ur|ul|lr|ll|Ir|Il)\s*([1-8A-Ea-e](?:\s*[,&/\-]\s*[1-8A-Ea-e])*)\b/g;
+  let m;
+  while ((m = palmerRegex.exec(norm)) !== null) {
+    let quad = m[1].toUpperCase();
+    if (quad === 'IR') quad = 'LR';
+    if (quad === 'IL') quad = 'LL';
+    const parts = m[2].split(/[,&/\-\s]+/).filter(Boolean);
+    parts.forEach(p => {
+      const code = `${quad}${p.toUpperCase()}`;
+      if (!found.includes(code)) found.push(code);
+    });
+  }
+
+  // FDI two-digit tooth numbers (11-48 or 51-85) when not monetary/approval IDs
+  const fdiMatches = norm.match(/\b([1-4][1-8]|[5-8][1-5])\b/g);
+  if (fdiMatches) {
+    fdiMatches.forEach(code => {
+      if (!found.includes(code)) found.push(code);
+    });
+  }
+
+  return found;
+}
+
+function resolveProcedureToothCode(procName, rawTooth, fullText, allProcedures) {
+  const direct = String(rawTooth || '').trim().toUpperCase();
+  const directCodes = extractToothCodesFromText(direct);
+  if (directCodes.length > 0) return directCodes.join(', ');
+  if (direct && direct !== 'NONE' && direct !== 'NULL' && direct !== '-') return direct;
+
+  const pNameLower = String(procName || '').toLowerCase();
+  const isCheckupOrXray = /كشف|consultation|examination|أشعة|اشعة|x-?ray|panoramic|cbct/i.test(procName || '');
+  if (isCheckupOrXray) return '';
+
+  // Look for tooth codes mentioned in the full approval text (especially special conditions / notes)
+  const allTextCodes = extractToothCodesFromText(fullText);
+  if (!allTextCodes.length) return '';
+
+  // If there is only one tooth-bearing procedure in the list, assign any found tooth codes to it
+  const toothBearingProcs = (allProcedures || []).filter(
+    pr => !/كشف|consultation|examination|أشعة|اشعة|x-?ray|panoramic|cbct/i.test(pr.name || '')
+  );
+  if (toothBearingProcs.length === 1) {
+    return allTextCodes.join(', ');
+  }
+
+  return '';
+}
+
+async function extractApprovalWithAI(base64DataUrl, mimeType, pdfTextHint = '') {
+  const apiKey = getAiApiKey();
+  if (!apiKey) throw new Error('MISSING_API_KEY');
+
+  const cleanBase64 = base64DataUrl.includes(',') ? base64DataUrl.split(',')[1] : base64DataUrl;
+
+  const promptText = `أنت نظام استخراج بيانات موافقات شركة نكست كير (Nextcare) لمركز هليوبوليس للأسنان.
+استخرج بيانات الموافقة بدقة وأرجع JSON فقط بدون أي شرح أو markdown.
+القواعد الصارمة:
+1. "patientName": إسم المؤمن (اسم المريض بالإنجليزية كما في الموافقة).
+2. "cardNo": رقم البطاقة كما هو.
+3. "approvalNo": رقم الموافقة.
+4. "date": تاريخ الموافقة بصيغة YYYY-MM-DD.
+5. "maxLimit": الحد الأقصى للموافقة إن وُجد رقم صريح في الشروط الخاصة (مثل refer back if exceeded أو Max Limit أو تخطي القيمة)، وإلا null.
+6. "patientShare": إجمالي حصة المريض من جدول الخدمات (رقم).
+7. "netShare": إجمالي حصة التأمين (الصافي) من جدول الخدمات (رقم).
+8. "procedures": مصفوفة بالخدمات المعتمدة فقط (استبعد Not covered وأي ملاحظات أو شروط مثل periapical/xray). لكل عنصر حدد بدقة:
+   - "name": إسم الخدمة حرفياً كما في جدول الموافقة فقط بدون ملاحظات.
+   - "tooth": رقم السن أو الضرس المخصص لهذا الإجراء تحديداً (ابحث في سطر الخدمة وفي خانة "شروط خاصة بالموافقة" أو الملاحظات المرفقة؛ مثل UR6, UL5, LR6, LL7 أو أرقام الأسنان المذكورة بجانب الإجراء). إذا كان الإجراء يخص سناً أو ضرساً معيناً (مثل حشو، علاج جذور/عصب، طربوش/تاج، خلع، زراعة) فضع رقم السن الخاص به بدقة، وإلا "".
+   - "qty": الكمية الموافق عليها (رقم).
+   - "price": سعر الوحدة (رقم).
+   - "total": السعر الموافق عليه للخدمة (رقم).
+
+شكل المخرجات المطلوب:
+{
+  "patientName": "",
+  "cardNo": "",
+  "approvalNo": "",
+  "date": "2026-04-26",
+  "maxLimit": null,
+  "patientShare": 0,
+  "netShare": 100,
+  "procedures": [
+    {"name": "Composite Filling - حشو كومبوزيت", "tooth": "LR6", "qty": 1, "price": 800, "total": 800}
+  ]
+}
+${pdfTextHint ? "\nنص إضافي من الملف:\n" + pdfTextHint.slice(0, 2500) : ""}`;
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanBase64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      })
+    }
+  );
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`AI_HTTP_${response.status}: ${errText.slice(0, 180)}`);
+  }
+
+  const data = await response.json();
+  const rawContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error('INVALID_AI_JSON');
+  const parsed = JSON.parse(jsonMatch[0]);
+
+  if (!parsed || !Array.isArray(parsed.procedures) || parsed.procedures.length === 0) {
+    return null;
+  }
+
+  const mappedProcs = parsed.procedures.map(p => ({
+    name: cleanLiteralServiceNameFromApproval(String(p.name || '')),
+    rawTooth: String(p.tooth || '').trim(),
+    qty: Number(p.qty) || 1,
+    price: Number(p.price) || 0,
+    total: Number(p.total) || ((Number(p.price) || 0) * (Number(p.qty) || 1))
+  })).filter(p => p.name);
+
+  const combinedContext = `${rawContent} ${pdfTextHint || ''}`;
+
+  const finalProcs = mappedProcs.map(p => ({
+    name: p.name,
+    tooth: resolveProcedureToothCode(p.name, p.rawTooth, combinedContext, mappedProcs),
+    qty: p.qty,
+    price: p.price,
+    total: p.total
+  }));
+
+  return {
+    patientName: String(parsed.patientName || 'يرجى مراجعة الاسم').trim(),
+    cardNo: String(parsed.cardNo || '').trim().toUpperCase(),
+    approvalNo: String(parsed.approvalNo || `APP-${Date.now().toString().slice(-6)}`).trim(),
+    date: parseDateToISO(String(parsed.date || '')) || new Date().toISOString().slice(0, 10),
+    maxLimit: parsed.maxLimit ? Number(parsed.maxLimit) : null,
+    patientShare: Number(parsed.patientShare) || 0,
+    netShare: Number(parsed.netShare) || 0,
+    procedures: finalProcs
+  };
+}
+async function imageFileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+const dropzoneEl = document.getElementById('dropzone');
+if (dropzoneEl) {
+  dropzoneEl.addEventListener('dragover', e => { e.preventDefault(); dropzoneEl.classList.add('dragover'); });
+  dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('dragover'));
+  dropzoneEl.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzoneEl.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFilesSelected(e.dataTransfer.files);
+    }
+  });
+}
+
+function setProgress(show, label = '', pct = 0) {
+  const box = document.getElementById('progressBox');
+  if (!box) return;
+  box.style.display = show ? 'block' : 'none';
+  if (show) {
+    document.getElementById('progressLabel').textContent = label;
+    document.getElementById('progressPercent').textContent = `${Math.round(pct)}%`;
+    document.getElementById('progressBar').style.width = `${Math.round(pct)}%`;
+  }
+}
+
+async function handleFilesSelected(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  if (!getAiApiKey()) {
+    showToast('يرجى إدخال مفتاح Gemini API أولاً في خانة (مفتاح AI).', 'error');
+    const inp = document.getElementById('aiApiKeyInput');
+    if (inp) inp.focus();
+    return;
+  }
+
+  let extractedCount = 0;
+
+  for (let fIdx = 0; fIdx < files.length; fIdx++) {
+    const file = files[fIdx];
+    const basePct = (fIdx / files.length) * 100;
+    setProgress(true, `جاري تحليل الملف (${fIdx + 1}/${files.length}) بالـ AI: ${file.name}`, basePct + 15);
+
+    try {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (isPdf && window.pdfjsLib) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const pagePct = basePct + ((pageNum / pdf.numPages) * (100 / files.length));
+          setProgress(true, `تحليل صفحة ${pageNum} من ${pdf.numPages} (${file.name})...`, pagePct);
+
+          const page = await pdf.getPage(pageNum);
+          const textContent = await page.getTextContent();
+          const pdfTextHint = textContent.items.map(it => it.str).join(' ');
+
+          const viewport = page.getViewport({ scale: 1.8 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const pageDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+          const parsed = await extractApprovalWithAI(pageDataUrl, 'image/jpeg', pdfTextHint);
+          if (parsed && parsed.procedures.length > 0) {
+            const dupCheck = findDuplicateApprovalAcrossAllMonths(parsed.approvalNo);
+            if (dupCheck) {
+              showToast(`⚠️ رقم الموافقة (${parsed.approvalNo}) مكرر وموجود مسبقاً في شهر (${dupCheck.monthLabel}) — لم يتم إدراجه.`, 'error');
+            } else {
+              const previewKey = `${parsed.approvalNo}_${pageNum}`;
+              parsed.previewKey = previewKey;
+              await saveApprovalPreviewImage(previewKey, pageDataUrl);
+              if (addOrMergeClaim(parsed)) extractedCount++;
+            }
+          }
+        }
+      } else {
+        setProgress(true, `تحليل صورة الموافقة (${file.name})...`, basePct + 40);
+        const dataUrl = await imageFileToDataUrl(file);
+        const mimeType = file.type || 'image/jpeg';
+        const parsed = await extractApprovalWithAI(dataUrl, mimeType, '');
+        if (parsed && parsed.procedures.length > 0) {
+          const dupCheck = findDuplicateApprovalAcrossAllMonths(parsed.approvalNo);
+          if (dupCheck) {
+            showToast(`⚠️ رقم الموافقة (${parsed.approvalNo}) مكرر وموجود مسبقاً في شهر (${dupCheck.monthLabel}) — لم يتم إدراجه.`, 'error');
+          } else {
+            const previewKey = `${parsed.approvalNo}_${file.name}`;
+            parsed.previewKey = previewKey;
+            await saveApprovalPreviewImage(previewKey, dataUrl);
+            if (addOrMergeClaim(parsed)) extractedCount++;
+          }
+        }
+      }
+    } catch (err) {
+      console.error('AI extraction error:', file.name, err);
+      if (String(err.message).includes('MISSING_API_KEY')) {
+        showToast('أدخل مفتاح Gemini API أولاً في خانة مفتاح AI.', 'error');
+        break;
+      } else {
+        showToast(`تعذر استخراج (${file.name}) عبر AI: ${err.message}`, 'error');
+      }
+    }
+  }
+
+  setProgress(false);
+  document.getElementById('fileInput').value = '';
+
+  if (extractedCount > 0) {
+    saveState();
+    renderClaimsTable();
+    showToast(`تم استخراج ${extractedCount} موافقة بالـ AI وإدراجها في الجدول!`, 'success');
+  }
+}
+
+function addOrMergeClaim(newClaim) {
+  const currentBucket = ensurePeriodBucket(getPeriodKey(appState.monthIndex, appState.year));
+  const dup = findDuplicateApprovalAcrossAllMonths(newClaim.approvalNo);
+  if (dup) {
+    const msg = `⚠️ رقم الموافقة (${newClaim.approvalNo}) مكرر ومُسجل مسبقاً في مطالبة شهر (${dup.monthLabel}) باسم (${dup.claim.patientName || 'مريض سابق'}) — لم يتم إدراجه في الجدول.`;
+    showToast(msg, 'error');
+    return false;
+  }
+  currentBucket.push(newClaim);
+  return true;
+}
+
+async function viewApprovalByIndex(idx) {
+  const claim = appState.claims[idx];
+  if (!claim) return;
+  const key = claim.previewKey || claim.approvalNo;
+  const imgUrl = await getApprovalPreviewImage(key);
+
+  document.getElementById('approvalPreviewTitle').textContent =
+    `📄 صورة الموافقة: ${claim.patientName} (${claim.approvalNo})`;
+
+  const bodyEl = document.getElementById('approvalPreviewBody');
+  if (imgUrl) {
+    bodyEl.innerHTML = `<img src="${imgUrl}" alt="صورة الموافقة" class="approval-preview-img" />`;
+  } else {
+    bodyEl.innerHTML = `<div style="padding:28px;color:#64748b;font-weight:700;">لا توجد صورة محفوظة لهذه الحالة بعد.</div>`;
+  }
+
+  document.getElementById('approvalPreviewModal').classList.add('open');
+}
+
+function closeApprovalPreviewModal() {
+  document.getElementById('approvalPreviewModal').classList.remove('open');
+}
+
+function formatNumber(n) {
+  const num = Number(n) || 0;
+  return Number.isInteger(num) ? num.toLocaleString('en-US') : num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function renderColumnToggleBar() {
+  const bar = document.getElementById('columnsToggleBar');
+  if (!bar) return;
+  const hideableCols = ALL_COLUMN_META.filter(c => c.hideable);
+  bar.innerHTML = hideableCols.map(c => {
+    const checked = !(appState.hiddenCols || []).includes(c.key);
+    return `
+      <label class="col-toggle-chip">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleColumnVisibility('${c.key}', this.checked)" />
+        <span>${c.label}</span>
+      </label>
+    `;
+  }).join('');
+}
+
+function toggleColumnVisibility(colKey, visible) {
+  const set = new Set(appState.hiddenCols || []);
+  if (visible) set.delete(colKey);
+  else set.add(colKey);
+  appState.hiddenCols = Array.from(set);
+  saveState();
+  renderClaimsTable();
+}
+
+function resetColumnWidths() {
+  appState.colWidths = { ...DEFAULT_COL_WIDTHS };
+  appState.hiddenCols = [];
+  saveState();
+  renderClaimsTable();
+  showToast('تمت استعادة عرض وإظهار الأعمدة الافتراضي', 'success');
+}
+
+function getVisibleColumns() {
+  const hidden = new Set(appState.hiddenCols || []);
+  return ALL_COLUMN_META.filter(c => !hidden.has(c.key));
+}
+
+function renderTableHeaderWithResizers() {
+  const visibleCols = getVisibleColumns();
+  const table = document.getElementById('claimsTable');
+
+  let colgroup = table.querySelector('colgroup');
+  if (!colgroup) {
+    colgroup = document.createElement('colgroup');
+    table.prepend(colgroup);
+  }
+  colgroup.innerHTML = visibleCols.map(c => {
+    const colCls = c.key === 'actions' ? 'col-actions-col' : (c.screenOnly ? 'col-screen-only' : '');
+    const w = appState.colWidths[c.key] || DEFAULT_COL_WIDTHS[c.key];
+    return `<col class="${colCls}" data-col-key="${c.key}" style="width:${w}px;">`;
+  }).join('');
+
+  const thead = table.querySelector('thead');
+  thead.innerHTML = `<tr>${visibleCols.map(c => `
+    <th class="${c.cls || ''}" style="${c.bg || ''}" data-col="${c.key}">
+      <span>${c.label}</span>
+      <div class="col-resizer no-print" onmousedown="startColResize(event, '${c.key}')" title="اسحب لتعديل عرض العمود"></div>
+    </th>
+  `).join('')}</tr>`;
+}
+
+let activeResizeState = null;
+
+function startColResize(e, colKey) {
+  e.preventDefault();
+  e.stopPropagation();
+  const startX = e.clientX;
+  const startWidth = appState.colWidths[colKey] || DEFAULT_COL_WIDTHS[colKey];
+  activeResizeState = { colKey, startX, startWidth };
+  document.body.style.cursor = 'col-resize';
+
+  document.addEventListener('mousemove', onColResizeMove);
+  document.addEventListener('mouseup', onColResizeEnd);
+}
+
+function onColResizeMove(e) {
+  if (!activeResizeState) return;
+  const deltaX = activeResizeState.startX - e.clientX;
+  const nextWidth = Math.max(36, Math.round(activeResizeState.startWidth + deltaX));
+  appState.colWidths[activeResizeState.colKey] = nextWidth;
+  renderTableHeaderWithResizers();
+}
+
+function onColResizeEnd() {
+  if (!activeResizeState) return;
+  activeResizeState = null;
+  document.body.style.cursor = '';
+  document.removeEventListener('mousemove', onColResizeMove);
+  document.removeEventListener('mouseup', onColResizeEnd);
+  saveState();
+}
+
+function renderClaimsTable() {
+  renderColumnToggleBar();
+  renderTableHeaderWithResizers();
+
+  const visibleCols = getVisibleColumns();
+  const table = document.getElementById('claimsTable');
+  table.querySelectorAll('tbody.patient-block').forEach(el => el.remove());
+
+  const placeholder = document.getElementById('emptyTablePlaceholder');
+  if (placeholder) {
+    placeholder.querySelector('td').setAttribute('colspan', String(visibleCols.length || 1));
+  }
+
+  if (!appState.claims.length) {
+    if (placeholder) placeholder.style.display = '';
+    updateSummaryStats(0, 0, 0, 0);
+    return;
+  }
+
+  if (placeholder) placeholder.style.display = 'none';
+
+  let grandGross = 0;
+  let grandPatientShare = 0;
+  let grandNet = 0;
+
+  appState.claims.forEach((claim, idx) => {
+    const tbody = document.createElement('tbody');
+    tbody.className = 'patient-block';
+
+    const procs = claim.procedures && claim.procedures.length ? claim.procedures : [{ name: 'الكشف', tooth: '', qty: 1, price: 70, total: 70 }];
+    const rowSpanCount = procs.length;
+
+    const patientGross = procs.reduce((acc, p) => acc + (Number(p.total) || (Number(p.price) * Number(p.qty || 1))), 0);
+    let patientShare = Number(claim.patientShare) || 0;
+    let netShare = (claim.netShare !== undefined && claim.netShare !== null && claim.netShare !== '')
+      ? Number(claim.netShare)
+      : Math.max(0, patientGross - patientShare);
+
+    const maxLim = (claim.maxLimit !== undefined && claim.maxLimit !== null && claim.maxLimit !== '') ? Number(claim.maxLimit) : null;
+    if (maxLim !== null && maxLim > 0 && netShare > maxLim) {
+      const diff = netShare - maxLim;
+      netShare = maxLim;
+      patientShare = Math.round((patientShare + diff) * 100) / 100;
+    }
+
+    grandGross += patientGross;
+    grandPatientShare += patientShare;
+    grandNet += netShare;
+
+    const branchOptsHtml = ['<option value="">-- اختر --</option>', ...BRANCH_OPTIONS.map(b => `<option value="${b}" ${claim.branchName === b ? 'selected' : ''}>${b}</option>`)].join('');
+
+    procs.forEach((proc, pIdx) => {
+      const tr = document.createElement('tr');
+      const qtyDisplay = Number(proc.qty) > 1 ? proc.qty : '';
+      const unitPrice = Number(proc.price) || 0;
+      const lineTotal = Number(proc.total) || (unitPrice * (Number(proc.qty) || 1));
+
+      let cellsHtml = '';
+
+      visibleCols.forEach(col => {
+        const k = col.key;
+        if (k === 'idx') {
+          if (pIdx === 0) cellsHtml += `<td class="col-idx" rowspan="${rowSpanCount}">${idx + 1}</td>`;
+        } else if (k === 'patient') {
+          if (pIdx === 0) {
+            cellsHtml += `
+              <td class="col-patient" rowspan="${rowSpanCount}">
+                <div class="patient-name-en">${escapeHtml(claim.patientName)}</div>
+                ${claim.cardNo ? `<div class="patient-card-no">${escapeHtml(claim.cardNo)}</div>` : ''}
+                ${maxLim ? `<div class="cap-badge no-print">حد أقصى: ${formatNumber(maxLim)} ج.م</div>` : ''}
+              </td>
+            `;
+          }
+        } else if (k === 'approval') {
+          if (pIdx === 0) cellsHtml += `<td class="col-approval" rowspan="${rowSpanCount}">${escapeHtml(claim.approvalNo)}</td>`;
+        } else if (k === 'date') {
+          if (pIdx === 0) cellsHtml += `<td class="col-date" rowspan="${rowSpanCount}">${escapeHtml(claim.date)}</td>`;
+        } else if (k === 'doctor') {
+          if (pIdx === 0) {
+            cellsHtml += `
+              <td class="col-doctor col-screen-only no-print" rowspan="${rowSpanCount}">
+                <input type="text" list="doctorsDatalist" class="inline-table-input" value="${escapeHtml(claim.doctorName || '')}" placeholder="اختر/اكتب الطبيب" onchange="onInlineDoctorChange(${idx}, this.value)" />
+              </td>
+            `;
+          }
+        } else if (k === 'branch') {
+          if (pIdx === 0) {
+            cellsHtml += `
+              <td class="col-branch col-screen-only no-print" rowspan="${rowSpanCount}">
+                <select class="inline-table-select" onchange="onInlineBranchChange(${idx}, this.value)">${branchOptsHtml}</select>
+              </td>
+            `;
+          }
+        } else if (k === 'proc') {
+          cellsHtml += `<td class="col-proc">${escapeHtml(proc.name)}</td>`;
+        } else if (k === 'tooth') {
+          cellsHtml += `<td class="col-tooth">${escapeHtml(proc.tooth || '')}</td>`;
+        } else if (k === 'qty') {
+          cellsHtml += `<td class="col-qty">${qtyDisplay}</td>`;
+        } else if (k === 'price') {
+          cellsHtml += `<td class="col-price">${formatNumber(unitPrice)}</td>`;
+        } else if (k === 'total') {
+          cellsHtml += `<td class="col-total">${formatNumber(lineTotal)}</td>`;
+        } else if (k === 'patientShare') {
+          if (pIdx === 0) cellsHtml += `<td class="col-patient-share" rowspan="${rowSpanCount}">${formatNumber(patientShare)}</td>`;
+        } else if (k === 'net') {
+          if (pIdx === 0) cellsHtml += `<td class="col-net" rowspan="${rowSpanCount}">${formatNumber(netShare)}</td>`;
+        } else if (k === 'actions') {
+          if (pIdx === 0) {
+            cellsHtml += `
+              <td class="row-actions-cell no-print" rowspan="${rowSpanCount}">
+                <button type="button" class="view-app-btn" onclick="viewApprovalByIndex(${idx})">👁️ عرض الموافقة</button><br/>
+                <button type="button" class="icon-btn" title="تعديل" onclick="openPatientModal(${idx})">✏️</button>
+                <button type="button" class="icon-btn" title="حذف" onclick="deletePatient(${idx})">🗑️</button>
+              </td>
+            `;
+          }
+        }
+      });
+
+      tr.innerHTML = cellsHtml;
+      tbody.appendChild(tr);
+    });
+
+    const sumTr = document.createElement('tr');
+    sumTr.className = 'patient-summary-row';
+    let sumCells = '';
+    let labelSpan = 0;
+
+    for (let i = 0; i < visibleCols.length; i++) {
+      const k = visibleCols[i].key;
+      if (k === 'total') {
+        if (labelSpan > 0) {
+          sumCells += `<td colspan="${labelSpan}" style="text-align:center;">إجمالي المريض</td>`;
+          labelSpan = 0;
+        }
+        sumCells += `<td class="col-total">${formatNumber(patientGross)}</td>`;
+      } else if (k === 'patientShare') {
+        if (labelSpan > 0) {
+          sumCells += `<td colspan="${labelSpan}" style="text-align:center;">إجمالي المريض</td>`;
+          labelSpan = 0;
+        }
+        sumCells += `<td class="col-patient-share">${formatNumber(patientShare)}</td>`;
+      } else if (k === 'net') {
+        if (labelSpan > 0) {
+          sumCells += `<td colspan="${labelSpan}" style="text-align:center;">إجمالي المريض</td>`;
+          labelSpan = 0;
+        }
+        sumCells += `<td class="col-net">${formatNumber(netShare)}</td>`;
+      } else if (k === 'actions') {
+        if (labelSpan > 0) {
+          sumCells += `<td colspan="${labelSpan}" style="text-align:center;">إجمالي المريض</td>`;
+          labelSpan = 0;
+        }
+        sumCells += `<td class="no-print"></td>`;
+      } else {
+        labelSpan++;
+      }
+    }
+    if (labelSpan > 0) {
+      sumCells += `<td colspan="${labelSpan}" style="text-align:center;">إجمالي المريض</td>`;
+    }
+
+    sumTr.innerHTML = sumCells;
+    tbody.appendChild(sumTr);
+    table.appendChild(tbody);
+  });
+
+  updateSummaryStats(appState.claims.length, grandGross, grandPatientShare, grandNet);
+}
+
+function updateSummaryStats(count, gross, patShare, net) {
+  document.getElementById('statPatients').textContent = count;
+  document.getElementById('statGross').innerHTML = `${formatNumber(gross)} <small style="font-size:12px">ج.م</small>`;
+  document.getElementById('statPatientShare').innerHTML = `${formatNumber(patShare)} <small style="font-size:12px">ج.م</small>`;
+  document.getElementById('statNet').innerHTML = `${formatNumber(net)} <small style="font-size:12px">ج.م</small>`;
+
+  document.getElementById('grandTotalNum').textContent = `الإجمالي بالأرقام : ${formatNumber(net)} ج.م`;
+  document.getElementById('grandTotalWords').textContent = numberToArabicWords(net);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getDoctorsList() {
+  let saved = [];
+  try {
+    const raw = localStorage.getItem(DOCTORS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) saved = parsed;
+    }
+  } catch (e) {}
+  const fromClaims = (appState.claims || [])
+    .map(c => (c.doctorName || '').trim())
+    .filter(Boolean);
+  const merged = [...DEFAULT_DOCTORS];
+  [...saved, ...fromClaims].forEach(name => {
+    const clean = String(name || '').trim();
+    if (clean && !merged.includes(clean)) merged.push(clean);
+  });
+  return merged;
+}
+
+function registerDoctorIfNew(doctorName) {
+  const clean = String(doctorName || '').trim();
+  if (!clean) return;
+  const current = getDoctorsList();
+  if (!current.includes(clean)) current.push(clean);
+  try {
+    const customOnly = current.filter(d => !DEFAULT_DOCTORS.includes(d));
+    localStorage.setItem(DOCTORS_STORAGE_KEY, JSON.stringify(customOnly));
+  } catch (e) {}
+  initDoctorsDatalist();
+}
+
+function initDoctorsDatalist() {
+  const dl = document.getElementById('doctorsDatalist');
+  if (!dl) return;
+  const docs = getDoctorsList();
+  dl.innerHTML = docs.map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
+}
+
+function onInlineDoctorChange(idx, val) {
+  if (!appState.claims[idx]) return;
+  const clean = String(val || '').trim();
+  appState.claims[idx].doctorName = clean;
+  if (clean) registerDoctorIfNew(clean);
+  saveState();
+}
+
+function onInlineBranchChange(idx, val) {
+  if (!appState.claims[idx]) return;
+  appState.claims[idx].branchName = String(val || '').trim();
+  saveState();
+}
+
+function initServicesDatalist() {
+  const dl = document.getElementById('nextcareServicesList');
+  dl.innerHTML = NEXTCARE_PRICES.map(item => `<option value="${item.name}">${item.price} ج.م</option>`).join('');
+  document.getElementById('pricesCountBadge').textContent = NEXTCARE_PRICES.length;
+}
+
+function openPatientModal(editIdx = -1) {
+  document.getElementById('editPatientIndex').value = editIdx;
+  const tbody = document.getElementById('modalProcsBody');
+  tbody.innerHTML = '';
+
+  if (editIdx >= 0 && appState.claims[editIdx]) {
+    const c = appState.claims[editIdx];
+    document.getElementById('patientModalTitle').textContent = `✏️ تعديل بيانات المريض: ${c.patientName}`;
+    document.getElementById('inpPatientName').value = c.patientName || '';
+    document.getElementById('inpCardNumber').value = c.cardNo || '';
+    document.getElementById('inpApprovalNo').value = c.approvalNo || '';
+    document.getElementById('inpDate').value = c.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('inpDoctorName').value = c.doctorName || '';
+    document.getElementById('inpBranchName').value = c.branchName || '';
+    document.getElementById('inpMaxLimit').value = c.maxLimit || '';
+    document.getElementById('inpPatientShare').value = c.patientShare || 0;
+    document.getElementById('inpCopayPct').value = '';
+    (c.procedures || []).forEach(p => addModalProcRow(p));
+  } else {
+    document.getElementById('patientModalTitle').textContent = '➕ إدراج موافقة مريض يدوياً';
+    document.getElementById('inpPatientName').value = '';
+    document.getElementById('inpCardNumber').value = '';
+    document.getElementById('inpApprovalNo').value = '';
+    document.getElementById('inpDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('inpDoctorName').value = '';
+    document.getElementById('inpBranchName').value = '';
+    document.getElementById('inpMaxLimit').value = '';
+    document.getElementById('inpPatientShare').value = 0;
+    document.getElementById('inpCopayPct').value = '';
+    addModalProcRow({ name: 'الكشف', tooth: '', qty: 1, price: 70 });
+  }
+
+  recalcModalTotals();
+  document.getElementById('patientModal').classList.add('open');
+}
+
+function closePatientModal() {
+  document.getElementById('patientModal').classList.remove('open');
+}
+
+function addModalProcRow(proc = { name: '', tooth: '', qty: 1, price: 0 }) {
+  const tbody = document.getElementById('modalProcsBody');
+  const tr = document.createElement('tr');
+  const qty = Number(proc.qty) || 1;
+  const price = Number(proc.price) || 0;
+
+  tr.innerHTML = `
+    <td>
+      <input type="text" list="nextcareServicesList" class="m-proc-name" value="${escapeHtml(proc.name)}" placeholder="اختر أو اكتب الإجراء..." oninput="onModalProcNameChange(this)" />
+    </td>
+    <td>
+      <input type="text" class="m-proc-tooth" dir="ltr" value="${escapeHtml(proc.tooth || '')}" placeholder="UR6" />
+    </td>
+    <td>
+      <input type="number" class="m-proc-qty" min="1" value="${qty}" oninput="recalcModalTotals()" />
+    </td>
+    <td>
+      <input type="number" class="m-proc-price" min="0" step="0.01" value="${price}" oninput="recalcModalTotals()" />
+    </td>
+    <td style="text-align:center;font-weight:800;" class="m-proc-total">${formatNumber(qty * price)}</td>
+    <td style="text-align:center;">
+      <button type="button" class="icon-btn" onclick="this.closest('tr').remove(); recalcModalTotals();">❌</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+  recalcModalTotals();
+}
+
+function onModalProcNameChange(inputEl) {
+  const val = inputEl.value.trim();
+  const matched = NEXTCARE_PRICES.find(p => p.name === val)
+    || NEXTCARE_PRICES.find(p => val.length > 3 && p.name.includes(val));
+  if (matched) {
+    const tr = inputEl.closest('tr');
+    tr.querySelector('.m-proc-price').value = matched.price;
+  }
+  recalcModalTotals();
+}
+
+function applyCopayPercentage() {
+  const pct = parseFloat(document.getElementById('inpCopayPct').value);
+  if (isNaN(pct) || pct < 0) return;
+  let gross = 0;
+  document.querySelectorAll('#modalProcsBody tr').forEach(tr => {
+    const q = parseFloat(tr.querySelector('.m-proc-qty').value) || 1;
+    const p = parseFloat(tr.querySelector('.m-proc-price').value) || 0;
+    gross += q * p;
+  });
+  document.getElementById('inpPatientShare').value = Math.round((gross * (pct / 100)) * 100) / 100;
+  recalcModalTotals();
+}
+
+function recalcModalTotals() {
+  let gross = 0;
+  document.querySelectorAll('#modalProcsBody tr').forEach(tr => {
+    const q = parseFloat(tr.querySelector('.m-proc-qty').value) || 1;
+    const p = parseFloat(tr.querySelector('.m-proc-price').value) || 0;
+    const lineTotal = q * p;
+    gross += lineTotal;
+    tr.querySelector('.m-proc-total').textContent = formatNumber(lineTotal);
+  });
+
+  let share = parseFloat(document.getElementById('inpPatientShare').value) || 0;
+  let net = Math.max(0, gross - share);
+
+  const maxLimit = parseFloat(document.getElementById('inpMaxLimit').value);
+  const capInfoEl = document.getElementById('modalCapInfo');
+  if (!isNaN(maxLimit) && maxLimit > 0) {
+    capInfoEl.style.display = 'block';
+    document.getElementById('modalCapDisplay').textContent = formatNumber(maxLimit);
+    if (net > maxLimit) {
+      const diff = net - maxLimit;
+      net = maxLimit;
+      share = Math.round((share + diff) * 100) / 100;
+    }
+  } else {
+    capInfoEl.style.display = 'none';
+  }
+
+  document.getElementById('modalGrossDisplay').textContent = formatNumber(gross);
+  document.getElementById('modalShareDisplay').textContent = formatNumber(share);
+  document.getElementById('modalNetDisplay').textContent = formatNumber(net);
+}
+
+function savePatientFromModal() {
+  const name = document.getElementById('inpPatientName').value.trim();
+  const cardNo = document.getElementById('inpCardNumber').value.trim();
+  const approvalNo = document.getElementById('inpApprovalNo').value.trim();
+  const date = document.getElementById('inpDate').value;
+  const doctorName = document.getElementById('inpDoctorName').value.trim();
+  const branchName = document.getElementById('inpBranchName').value.trim();
+  if (doctorName) registerDoctorIfNew(doctorName);
+  const maxLimitRaw = parseFloat(document.getElementById('inpMaxLimit').value);
+  const maxLimit = (!isNaN(maxLimitRaw) && maxLimitRaw > 0) ? maxLimitRaw : null;
+  let patientShare = parseFloat(document.getElementById('inpPatientShare').value) || 0;
+
+  if (!name) {
+    showToast('يرجى إدخال اسم المريض أولاً', 'error');
+    return;
+  }
+
+  const procedures = [];
+  let gross = 0;
+  document.querySelectorAll('#modalProcsBody tr').forEach(tr => {
+    const pName = tr.querySelector('.m-proc-name').value.trim();
+    if (!pName) return;
+    const tooth = tr.querySelector('.m-proc-tooth').value.trim().toUpperCase();
+    const qty = parseFloat(tr.querySelector('.m-proc-qty').value) || 1;
+    const price = parseFloat(tr.querySelector('.m-proc-price').value) || 0;
+    const total = qty * price;
+    gross += total;
+    procedures.push({ name: pName, tooth, qty, price, total });
+  });
+
+  if (!procedures.length) {
+    showToast('يرجى إضافة إجراء واحد على الأقل', 'error');
+    return;
+  }
+
+  let netShare = Math.max(0, gross - patientShare);
+  if (maxLimit !== null && netShare > maxLimit) {
+    const excess = netShare - maxLimit;
+    netShare = maxLimit;
+    patientShare = Math.round((patientShare + excess) * 100) / 100;
+  }
+
+  const claimObj = {
+    patientName: name,
+    cardNo,
+    approvalNo: approvalNo || 'C00000000/1',
+    previewKey: approvalNo || name,
+    date: date || new Date().toISOString().slice(0, 10),
+    doctorName,
+    branchName,
+    maxLimit,
+    patientShare,
+    netShare,
+    procedures
+  };
+
+  const activePeriodKey = getPeriodKey(appState.monthIndex, appState.year);
+  const currentBucket = ensurePeriodBucket(activePeriodKey);
+  const editIdx = parseInt(document.getElementById('editPatientIndex').value, 10);
+  const dup = findDuplicateApprovalAcrossAllMonths(
+    claimObj.approvalNo,
+    editIdx >= 0 ? activePeriodKey : null,
+    editIdx >= 0 ? editIdx : -1
+  );
+  if (dup) {
+    showToast(`⚠️ رقم الموافقة (${claimObj.approvalNo}) مكرر ومُسجل مسبقاً في شهر (${dup.monthLabel}) — لا يمكن إدراجه.`, 'error');
+    return;
+  }
+
+  if (editIdx >= 0) {
+    currentBucket[editIdx] = { ...currentBucket[editIdx], ...claimObj };
+  } else {
+    currentBucket.push(claimObj);
+  }
+
+  saveState();
+  renderClaimsTable();
+  closePatientModal();
+  showToast('تم حفظ بيانات المريض في الكشف', 'success');
+}
+
+function deletePatient(idx) {
+  if (!confirm(`هل تريد حذف المريض "${appState.claims[idx].patientName}" من الكشف؟`)) return;
+  appState.claims.splice(idx, 1);
+  saveState();
+  renderClaimsTable();
+  showToast('تم حذف الحالة من الكشف');
+}
+
+function clearAllClaims() {
+  if (!appState.claims.length) return;
+  if (!confirm('هل أنت متأكد من مسح جميع بيانات الكشف الحالية؟')) return;
+  appState.claims = [];
+  saveState();
+  renderClaimsTable();
+  showToast('تم مسح الكشف بالكامل');
+}
+
+function openPricesModal() {
+  renderPricesTable();
+  document.getElementById('pricesModal').classList.add('open');
+}
+
+function closePricesModal() {
+  document.getElementById('pricesModal').classList.remove('open');
+}
+
+function renderPricesTable() {
+  const q = (document.getElementById('priceSearchInput').value || '').trim();
+  const tbody = document.getElementById('pricesTableBody');
+  const filtered = NEXTCARE_PRICES.filter(p => !q || p.name.includes(q));
+  tbody.innerHTML = filtered.map((item, idx) => `
+    <tr>
+      <td style="text-align:center;">${idx + 1}</td>
+      <td>${escapeHtml(item.name)}</td>
+      <td style="text-align:center;font-weight:800;color:#1a4789;">${formatNumber(item.price)}</td>
+    </tr>
+  `).join('');
+}
+
+function prepareAndPrint() {
+  syncPeriodUI();
+  renderClaimsTable();
+  const table = document.getElementById('claimsTable');
+  const colgroup = table ? table.querySelector('colgroup') : null;
+  const prevColgroupHtml = colgroup ? colgroup.innerHTML : '';
+  if (colgroup) {
+    colgroup.querySelectorAll('col:not(.col-screen-only):not(.col-actions-col)').forEach(col => {
+      col.style.width = 'auto';
+    });
+  }
+  window.print();
+  if (colgroup && prevColgroupHtml) {
+    setTimeout(() => {
+      colgroup.innerHTML = prevColgroupHtml;
+    }, 300);
+  }
+}
+
+function exportToExcel() {
+  if (!appState.claims.length) {
+    showToast('لا توجد بيانات في الكشف لتصديرها', 'error');
+    return;
+  }
+  if (!window.XLSX) {
+    showToast('مكتبة Excel غير محملة حالياً', 'error');
+    return;
+  }
+
+  const periodLabel = `${ARABIC_MONTHS[appState.monthIndex]} ${appState.year}`;
+  const wsData = [
+    ["مركز هليوبوليس للأسنان - د. محمد عبد الله كمال", "", "", "", "", "", "", "", "", "", "", "", ""],
+    [`كشف مطالبات نكست كير - عن خدمات شهر ${periodLabel}`, "", "", "", "", "", "", "", "", "", "", "", ""],
+    ["للتواصل والمتابعة : أسامة نصر (مدير التعاقدات) 01012289183", "", "", "", "", "", "", "رقم التسجيل الضريبي : 979 - 745 - 340", "", "", "", "", ""],
+    [],
+    ["م", "اسم المريض", "رقم الموافقة", "التاريخ", "اسم الطبيب", "الفرع", "الإجراء", "السن", "العدد", "السعر", "الإجمالي", "حصة المريض", "الصافي"]
+  ];
+
+  const merges = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } },
+    { s: { r: 2, c: 7 }, e: { r: 2, c: 12 } }
+  ];
+
+  let currentRow = 5;
+  let grandNet = 0;
+
+  appState.claims.forEach((claim, idx) => {
+    const procs = claim.procedures || [];
+    const startRow = currentRow;
+    const patientGross = procs.reduce((s, p) => s + (Number(p.total) || Number(p.price) * Number(p.qty || 1)), 0);
+    let patShare = Number(claim.patientShare) || 0;
+    let netShare = (claim.netShare !== undefined && claim.netShare !== null) ? Number(claim.netShare) : Math.max(0, patientGross - patShare);
+    if (claim.maxLimit && netShare > claim.maxLimit) {
+      patShare += (netShare - claim.maxLimit);
+      netShare = claim.maxLimit;
+    }
+    grandNet += netShare;
+
+    const fullPatientStr = claim.cardNo ? `${claim.patientName}\n${claim.cardNo}` : claim.patientName;
+
+    procs.forEach((p, pIdx) => {
+      const lineTot = Number(p.total) || (Number(p.price) * Number(p.qty || 1));
+      wsData.push([
+        pIdx === 0 ? idx + 1 : "",
+        pIdx === 0 ? fullPatientStr : "",
+        pIdx === 0 ? claim.approvalNo : "",
+        pIdx === 0 ? claim.date : "",
+        pIdx === 0 ? (claim.doctorName || "") : "",
+        pIdx === 0 ? (claim.branchName || "") : "",
+        p.name,
+        p.tooth || "",
+        Number(p.qty) > 1 ? Number(p.qty) : "",
+        Number(p.price) || 0,
+        lineTot,
+        pIdx === 0 ? patShare : "",
+        pIdx === 0 ? netShare : ""
+      ]);
+      currentRow++;
+    });
+
+    const endRow = currentRow - 1;
+    if (endRow > startRow) {
+      [0, 1, 2, 3, 4, 5, 11, 12].forEach(colIdx => {
+        merges.push({ s: { r: startRow, c: colIdx }, e: { r: endRow, c: colIdx } });
+      });
+    }
+
+    wsData.push([
+      "إجمالي المريض", "", "", "", "", "", "", "", "", "",
+      patientGross,
+      patShare,
+      netShare
+    ]);
+    merges.push({ s: { r: currentRow, c: 0 }, e: { r: currentRow, c: 9 } });
+    currentRow++;
+  });
+
+  wsData.push([]);
+  currentRow++;
+  wsData.push([
+    numberToArabicWords(grandNet), "", "", "", "", "", "", "", "", "",
+    "الإجمالي بالأرقام",
+    grandNet,
+    "ج.م"
+  ]);
+  merges.push({ s: { r: currentRow, c: 0 }, e: { r: currentRow, c: 9 } });
+
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws['!merges'] = merges;
+  ws['!cols'] = [
+    { wch: 6 }, { wch: 32 }, { wch: 18 }, { wch: 14 }, { wch: 20 },
+    { wch: 14 }, { wch: 45 }, { wch: 10 }, { wch: 8 }, { wch: 11 },
+    { wch: 12 }, { wch: 14 }, { wch: 14 }
+  ];
+
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let R = range.s.r; R <= range.e.r; R++) {
+    for (let C = range.s.c; C <= range.e.c; C++) {
+      const addr = XLSX.utils.encode_cell({ r: R, c: C });
+      if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+      ws[addr].s = {
+        font: { name: 'Cairo', sz: R < 3 ? 13 : 11, bold: R <= 4 || wsData[R][0] === 'إجمالي المريض' || R === currentRow },
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+        border: R >= 4 && R < currentRow - 1 ? {
+          top: { style: 'thin', color: { rgb: '334155' } },
+          bottom: { style: 'thin', color: { rgb: '334155' } },
+          left: { style: 'thin', color: { rgb: '334155' } },
+          right: { style: 'thin', color: { rgb: '334155' } }
+        } : undefined,
+        fill: R === 4 ? { fgColor: { rgb: 'E8EEF5' } } : (C === 12 && R > 4 && R < currentRow - 1 ? { fgColor: { rgb: 'FFF5CC' } } : undefined)
+      };
+    }
+  }
+
+  const wb = XLSX.utils.book_new();
+  if (!wb.Workbook) wb.Workbook = {};
+  wb.Workbook.Views = [{ RTL: true }];
+  XLSX.utils.book_append_sheet(wb, ws, "مطالبة نكست كير");
+  XLSX.writeFile(wb, `مطالبة_نكست_كير_${periodLabel.replace(/\s+/g, '_')}.xlsx`);
+  showToast('تم تصدير ملف Excel بنجاح!', 'success');
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  div.textContent = msg;
+  container.appendChild(div);
+  setTimeout(() => div.remove(), 6500);
+}
+
+loadInitialState();
+initAiKeyInput();
+populatePeriodSelectors();
+initDoctorsDatalist();
+initServicesDatalist();
+renderClaimsTable();
+</script>
+</body>
+</html>
